@@ -1,3 +1,4 @@
+```php
 use Wizzy\Referrals\Client;
 
 $client = new Client(
@@ -31,3 +32,4 @@ $client
         'event' => 'user.registered',
         'external_id' => '58',
     ]);
+```
