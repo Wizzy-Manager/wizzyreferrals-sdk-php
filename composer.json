@@ -1,0 +1,34 @@
+{
+    "name": "wemove/wizzyreferrals-sdk-php",
+    "description": "PHP SDK for Wizzy Referrals.",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Wemove\\WizzyreferralsSdkPhp\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Rafael Moreno",
+            "email": "rafael@wemoveexperience.com"
+        }
+    ],
+    "minimum-stability": "dev",
+    "require": {
+        "guzzlehttp/guzzle": "^7.9"
+    },
+    "require-dev": {
+        "pestphp/pest": "^4.0"
+    },
+    "prefer-stable": true,
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
+}
