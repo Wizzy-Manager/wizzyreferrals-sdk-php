@@ -9,6 +9,7 @@ use Wemove\WizzyreferralsSdkPhp\Contracts\HttpClient;
 use Wemove\WizzyreferralsSdkPhp\Exceptions\ApiException;
 use Wemove\WizzyreferralsSdkPhp\Exceptions\ConflictException;
 use Wemove\WizzyreferralsSdkPhp\Exceptions\NotFoundException;
+use Wemove\WizzyreferralsSdkPhp\Exceptions\TooManyRequestsException;
 use Wemove\WizzyreferralsSdkPhp\Exceptions\UnauthorizedException;
 use Wemove\WizzyreferralsSdkPhp\Exceptions\ValidationException;
 
@@ -83,6 +84,10 @@ final class GuzzleHttpClient implements HttpClient
 
         $body = $this->decodeResponse($response);
 
+        if ($response->hasHeader('Retry-After')) {
+            $body['retry_after'] = (int) $response->getHeaderLine('Retry-After');
+        }
+
         $message = $body['message'] ?? 'Wizzy Referrals API request failed.';
 
         throw match ($status) {
@@ -90,6 +95,7 @@ final class GuzzleHttpClient implements HttpClient
             404 => new NotFoundException($message, $status, $body),
             409 => new ConflictException($message, $status, $body),
             422 => new ValidationException($message, $status, $body),
+            429 => new TooManyRequestsException($message, $status, $body),
             default => new ApiException($message, $status, $body),
         };
     }

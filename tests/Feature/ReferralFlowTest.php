@@ -1,7 +1,12 @@
 <?php
 
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Response;
 use Wemove\WizzyreferralsSdkPhp\Client;
+use Wemove\WizzyreferralsSdkPhp\Exceptions\TooManyRequestsException;
 use Wemove\WizzyreferralsSdkPhp\Http\FakeHttpClient;
+use Wemove\WizzyreferralsSdkPhp\Http\GuzzleHttpClient;
 use Wemove\WizzyreferralsSdkPhp\Resources\CampaignsResource;
 use Wemove\WizzyreferralsSdkPhp\Resources\ConversionEventsResource;
 use Wemove\WizzyreferralsSdkPhp\Resources\ReferralsResource;
@@ -86,4 +91,35 @@ it('completes the referral flow', function () {
 
     expect($conversion['id'])
         ->toBe('conversion-id');
+});
+
+it('throws too many requests exception on 429 response', function () {
+    $handler = HandlerStack::create(
+        new MockHandler([
+            new Response(
+                status: 429,
+                headers: ['Retry-After' => '60'],
+                body: json_encode(['message' => 'Too many requests.']),
+            ),
+        ]),
+    );
+
+    $http = new GuzzleHttpClient(
+        new \GuzzleHttp\Client([
+            'base_uri' => 'https://api.example.test',
+            'handler' => $handler,
+            'http_errors' => false,
+        ]),
+    );
+
+    try {
+        $http->post('/api/v1/campaigns', []);
+    } catch (TooManyRequestsException $e) {
+        expect($e->statusCode)->toBe(429)
+            ->and($e->retryAfter())->toBe(60);
+
+        return;
+    }
+
+    $this->fail('Expected TooManyRequestsException was not thrown.');
 });
